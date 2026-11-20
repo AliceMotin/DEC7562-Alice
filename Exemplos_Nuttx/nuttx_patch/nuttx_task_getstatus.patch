@@ -1,0 +1,95 @@
+diff --git a/include/sched.h b/include/sched.h
+index 53c87331d4..ede112e054 100644
+--- a/include/sched.h
++++ b/include/sched.h
+@@ -205,6 +205,20 @@ struct sched_param
+ #endif
+ };
+ 
++/* Structure populated by the task_getstatus() system call */
++
++struct task_status_s
++{
++  pid_t    pid;                            /* ID da tarefa / processo */
++  char     name[32];                       /* Nome da tarefa */
++  uint8_t  priority;                       /* Prioridade atual de escalonamento */
++  uint8_t  init_priority;                  /* Prioridade inicial */
++  uint8_t  task_state;                     /* Estado operacional atual */
++  uint8_t  ttype;                          /* Tipo de thread: task (0), pthread (1), kernel (2) */
++  size_t   stack_size;                     /* Tamanho alocado da pilha (bytes) */
++  int16_t  lockcount;                      /* Contador de preempcao desabilitada */
++};
++
+ /****************************************************************************
+  * Public Data
+  ****************************************************************************/
+@@ -234,6 +248,7 @@ int    task_create_with_stack(FAR const char *name, int priority,
+ #endif
+ int    task_delete(pid_t pid);
+ int    task_restart(pid_t pid);
++int    task_getstatus(pid_t pid, FAR struct task_status_s *status);
+ 
+ int    task_setcancelstate(int state, FAR int *oldstate);
+ int    task_setcanceltype(int type, FAR int *oldtype);
+diff --git a/include/sys/syscall_lookup.h b/include/sys/syscall_lookup.h
+index 09c46e84ba..30dfab1894 100644
+--- a/include/sys/syscall_lookup.h
++++ b/include/sys/syscall_lookup.h
+@@ -120,6 +120,7 @@ SYSCALL_LOOKUP(nxsem_wait_slow,            1)
+   SYSCALL_LOOKUP(task_spawn,               6)
+   SYSCALL_LOOKUP(task_delete,              1)
+   SYSCALL_LOOKUP(task_restart,             1)
++  SYSCALL_LOOKUP(task_getstatus,           2)
+ #else
+   SYSCALL_LOOKUP(pgalloc,                  2)
+ #endif
+diff --git a/sched/task/CMakeLists.txt b/sched/task/CMakeLists.txt
+index 7f6817e3df..bacd542d5b 100644
+--- a/sched/task/CMakeLists.txt
++++ b/sched/task/CMakeLists.txt
+@@ -40,6 +40,7 @@ set(SRCS
+     task_terminate.c
+     task_gettid.c
+     task_join.c
++    task_getstatus.c
+     exit.c)
+ 
+ if(CONFIG_SCHED_HAVE_PARENT)
+diff --git a/sched/task/Make.defs b/sched/task/Make.defs
+index 6c5857f630..b34af23fac 100644
+--- a/sched/task/Make.defs
++++ b/sched/task/Make.defs
+@@ -24,7 +24,7 @@ CSRCS += task_argvstr.c task_create.c task_init.c task_setup.c
+ CSRCS += task_activate.c task_start.c task_delete.c task_exit.c
+ CSRCS += task_exithook.c task_getgroup.c task_getpid.c task_prctl.c
+ CSRCS += task_recover.c task_restart.c task_spawnparms.c task_cancelpt.c
+-CSRCS += task_terminate.c task_gettid.c exit.c task_join.c
++CSRCS += task_terminate.c task_gettid.c exit.c task_join.c task_getstatus.c
+ 
+ ifeq ($(CONFIG_SCHED_HAVE_PARENT),y)
+ CSRCS += task_getppid.c task_reparent.c
+diff --git a/sched/task/task.h b/sched/task/task.h
+index efdaf519ad..b0ca5ba396 100644
+--- a/sched/task/task.h
++++ b/sched/task/task.h
+@@ -57,6 +57,8 @@ void nxtask_setup_name(FAR struct tcb_s *tcb, FAR const char *name);
+ 
+ /* Task exit */
+ 
++struct task_status_s;
++int  nxtask_getstatus(pid_t pid, FAR struct task_status_s *status);
+ int  nxtask_exit(void);
+ int  nxtask_terminate(pid_t pid);
+ void nxtask_exithook(FAR struct tcb_s *tcb, int status);
+diff --git a/syscall/syscall.csv b/syscall/syscall.csv
+index 8a1d685fa4..a0e56288ae 100644
+--- a/syscall/syscall.csv
++++ b/syscall/syscall.csv
+@@ -198,6 +198,7 @@
+ "task_create","sched.h","!defined(CONFIG_BUILD_KERNEL)", "int","FAR const char *","int","int","main_t","FAR char * const []|FAR char * const *"
+ "task_delete","sched.h","!defined(CONFIG_BUILD_KERNEL)","int","pid_t"
+ "task_restart","sched.h","!defined(CONFIG_BUILD_KERNEL)","int","pid_t"
++"task_getstatus","sched.h","","int","pid_t","FAR struct task_status_s *"
+ "task_spawn","nuttx/spawn.h","!defined(CONFIG_BUILD_KERNEL)","int","FAR const char *","main_t","FAR const posix_spawn_file_actions_t *","FAR const posix_spawnattr_t *","FAR char * const []|FAR char * const *","FAR char * const []|FAR char * const *"
+ "tgkill","signal.h","","int","pid_t","pid_t","int"
+ "time","time.h","","time_t","FAR time_t *"

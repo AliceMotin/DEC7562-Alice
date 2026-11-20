@@ -1,0 +1,24 @@
+config STATUS_TAREFA
+	tristate "Exemplo chamada de sistema task_getstatus"
+	default n
+	---help---
+		Aplicacao de teste para a chamada de sistema task_getstatus (Segundo Trabalho SOE).
+
+if STATUS_TAREFA
+
+config STATUS_TAREFA_PROGNAME
+	string "Nome do programa"
+	default "status_tarefa"
+	---help---
+		This is the name of the program that will be used when the NSH ELF
+		program is installed.
+
+config STATUS_TAREFA_PRIORITY
+	int "Prioridade"
+	default 100
+
+config STATUS_TAREFA_STACKSIZE
+	int "Tamanho da pilha"
+	default DEFAULT_TASK_STACKSIZE
+
+endif

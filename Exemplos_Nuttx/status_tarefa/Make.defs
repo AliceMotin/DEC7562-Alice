@@ -1,0 +1,3 @@
+ifneq ($(CONFIG_STATUS_TAREFA),)
+CONFIGURED_APPS += $(APPDIR)/examples/status_tarefa
+endif
