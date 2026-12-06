@@ -14,13 +14,14 @@
 int nxtask_getstatus(pid_t pid, FAR struct task_status_s *status)
 {
   FAR struct tcb_s *tcb;
+
   irqstate_t flags;
 
   if (status == NULL || pid < 0)
     {
-      return -EINVAL;
+      return -EINVAL; //argumento inválido
     }
-
+ 
   flags = enter_critical_section();
 
   if (pid == 0)
@@ -35,7 +36,7 @@ int nxtask_getstatus(pid_t pid, FAR struct task_status_s *status)
   if (tcb == NULL)
     {
       leave_critical_section(flags);
-      return -ESRCH;
+      return -ESRCH; //No such process
     }
 
   status->pid           = tcb->pid;
@@ -63,7 +64,7 @@ int task_getstatus(pid_t pid, FAR struct task_status_s *status)
 
   if (ret < 0)
     {
-      set_errno(-ret);
+      set_errno(-ret); 
       return ERROR;
     }
 

@@ -39,7 +39,7 @@ index 09c46e84ba..30dfab1894 100644
    SYSCALL_LOOKUP(task_spawn,               6)
    SYSCALL_LOOKUP(task_delete,              1)
    SYSCALL_LOOKUP(task_restart,             1)
-+  SYSCALL_LOOKUP(task_getstatus,           2)
++  SYSCALL_LOOKUP(task_getstatus,           2) //registra syscall na tabela global do kernal
  #else
    SYSCALL_LOOKUP(pgalloc,                  2)
  #endif

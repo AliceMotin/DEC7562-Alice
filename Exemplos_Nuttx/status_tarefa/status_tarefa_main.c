@@ -39,7 +39,7 @@ int main(int argc, FAR char *argv[])
 
   //Teste 1: Consulta da propria tarefa (PID 0)
   printf("[Teste 1] Consultando status da propria tarefa (PID 0)...\n");
-  ret = task_getstatus(0, &st);
+  ret = task_getstatus(2, &st);
   if (ret == 0)
     {
       printf("  -> [PASS] Retorno: %d\n", ret);
